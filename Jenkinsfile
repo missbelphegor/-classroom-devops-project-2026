@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -13,7 +12,7 @@ pipeline {
         stage('Verify Build Environment') {
             steps {
                 bat 'mvn -version'
-                bat 'docker --version'
+                bat '"C:\\Users\\abbas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
                 echo 'Build environment verified successfully'
             }
         }
@@ -26,7 +25,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t classroom-issue-reporting:latest .'
+                bat '"C:\\Users\\abbas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t classroom-issue-reporting:latest .'
             }
         }
     }
