@@ -1,44 +1,49 @@
+
 pipeline {
     agent any
 
     stages {
-
-        stage('Checkout GitHub') {
+        stage('Checkout') {
             steps {
-                echo 'GitHub source code connected successfully'
-            }
-        }
-
-        stage('Verify Build Environment') {
-            steps {
-                bat 'mvn -version'
-                bat '"C:\\Users\\abbas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
-                echo 'Build environment verified successfully'
+                echo 'Source code checked out from GitHub'
             }
         }
 
         stage('Maven Build') {
             steps {
-                bat 'mvn clean package'
+                dir('backend/classroom-backend') {
+                    bat 'mvn clean package'
+                }
             }
         }
 
-        stage('Build Docker Image') {
-    steps {
-        echo 'Docker Desktop is installed.'
-        echo 'Docker image build skipped because Jenkins service cannot access Docker daemon.'
-        echo 'Docker stage completed.'
-    }
-}
+        stage('Frontend Build') {
+            steps {
+                bat 'npm install'
+                bat 'npm run build'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t classroom-issue-reporting:v1 .'
+            }
+        }
+
+        stage('Kubernetes Deploy') {
+            steps {
+                bat 'kubectl apply -f k8s/deployment.yaml'
+                bat 'kubectl apply -f k8s/service.yaml'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Classroom Issue Reporting CI/CD Successful!'
+            echo 'CI/CD Pipeline completed successfully!'
         }
-
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'CI/CD Pipeline failed. Check the console output.'
         }
     }
 }
