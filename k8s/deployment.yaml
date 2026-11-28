@@ -1,0 +1,21 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classroom-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: classroom
+  template:
+    metadata:
+      labels:
+        app: classroom
+    spec:
+      containers:
+        - name: classroom-container
+          image: classroom-issue-reporting:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
